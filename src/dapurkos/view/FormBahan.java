@@ -25,6 +25,7 @@ public class FormBahan extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormBahan.class.getName());
     private final BahanDAO dao = new BahanDAO();
+    private int selectedId = -1;
 
     /**
      * Creates new form FormBahan
@@ -39,59 +40,67 @@ public class FormBahan extends javax.swing.JFrame {
     private void percantikTampilan() {
         Color hijauTua = new Color(26, 61, 47);
         Color hijauSedang = new Color(53, 94, 75);
+        Color emasAksen = new Color(214, 158, 46);
         Color merahLembut = new Color(178, 64, 64);
         Color abuNetral = new Color(108, 117, 125);
         Color latarForm = new Color(244, 246, 245);
         Color sorotTabel = new Color(216, 230, 223);
         Color garisHalus = new Color(200, 208, 204);
 
-        setTitle("DapurKos - Data Bahan");
+        setTitle("DapurKos - Daftar Bahan Tersedia");
         getContentPane().setBackground(latarForm);
 
-        // Styling Judul Atas (Rata Kiri seperti Data Resep & Dashboard)
-        jLabel1.setText("Data Bahan");
+        // Judul Atas
+        jLabel1.setText("Daftar Bahan di Kos");
         jLabel1.setForeground(hijauTua);
         jLabel1.setFont(new Font("Segoe UI", Font.BOLD, 24));
 
-        // Styling Label Input
-        Font labelFont = new Font("Segoe UI", Font.BOLD, 13);
-        JLabel[] labels = {jLabel2, jLabel3, jLabel4, jLabel5};
-        for (JLabel lbl : labels) {
-            lbl.setFont(labelFont);
-            lbl.setForeground(hijauTua);
-        }
+        // Label & Input Nama Bahan
+        jLabel3.setText("Nama Bahan");
+        jLabel3.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        jLabel3.setForeground(hijauTua);
 
-        // Styling Kotak Input
-        JTextField[] fields = {txtId, txtNama, txtStok, txtSatuan};
-        for (JTextField tf : fields) {
-            tf.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-            tf.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(garisHalus, 1),
-                BorderFactory.createEmptyBorder(7, 10, 7, 10)
-            ));
-        }
-        txtId.setBackground(new Color(230, 234, 232));
+        txtNama.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         txtNama.setBackground(Color.WHITE);
-        txtStok.setBackground(Color.WHITE);
-        txtSatuan.setBackground(Color.WHITE);
+        txtNama.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(garisHalus, 1),
+            BorderFactory.createEmptyBorder(8, 10, 8, 10)
+        ));
 
-        // Styling 4 Tombol Aksi
-        JButton[] tombol = {btnTambah, btnUbah, btnHapus, btnRefresh};
-        Color[] warnaTombol = {hijauTua, hijauSedang, merahLembut, abuNetral};
+        // Tombol Cari Resep -> masuk ke FormResep milik Moe
+        JButton btnCariResep = new JButton("Cari Resep →");
+        btnCariResep.addActionListener(e -> {
+            new FormResep().setVisible(true);
+            this.dispose();
+        });
+
+        // Styling 4 Tombol CRUD
+        JButton[] tombolCrud = {btnTambah, btnUbah, btnHapus, btnRefresh};
+        Color[] warnaCrud = {hijauTua, hijauSedang, merahLembut, abuNetral};
         Cursor handCursor = new Cursor(Cursor.HAND_CURSOR);
 
-        for (int i = 0; i < tombol.length; i++) {
-            tombol[i].setContentAreaFilled(false);
-            tombol[i].setOpaque(true);
-            tombol[i].setBorderPainted(true);
-            tombol[i].setBorder(BorderFactory.createEmptyBorder(9, 16, 9, 16));
-            tombol[i].setBackground(warnaTombol[i]);
-            tombol[i].setForeground(Color.WHITE);
-            tombol[i].setFont(new Font("Segoe UI", Font.BOLD, 12));
-            tombol[i].setCursor(handCursor);
+        for (int i = 0; i < tombolCrud.length; i++) {
+            tombolCrud[i].setContentAreaFilled(false);
+            tombolCrud[i].setOpaque(true);
+            tombolCrud[i].setBorderPainted(true);
+            tombolCrud[i].setBorder(BorderFactory.createEmptyBorder(9, 12, 9, 12));
+            tombolCrud[i].setBackground(warnaCrud[i]);
+            tombolCrud[i].setForeground(Color.WHITE);
+            tombolCrud[i].setFont(new Font("Segoe UI", Font.BOLD, 12));
+            tombolCrud[i].setCursor(handCursor);
         }
 
-        // Styling Tabel & Header Tabel (Dengan garis grid jelas antar kolom & baris)
+        // Styling Tombol Cari Resep
+        btnCariResep.setContentAreaFilled(false);
+        btnCariResep.setOpaque(true);
+        btnCariResep.setBorderPainted(true);
+        btnCariResep.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        btnCariResep.setBackground(emasAksen);
+        btnCariResep.setForeground(new Color(26, 32, 29));
+        btnCariResep.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btnCariResep.setCursor(handCursor);
+
+        // Styling Tabel & Grid Garis Antar Kolom/Baris
         jScrollPane1.getViewport().setBackground(Color.WHITE);
         jScrollPane1.setBorder(BorderFactory.createLineBorder(garisHalus, 1));
 
@@ -114,20 +123,17 @@ public class FormBahan extends javax.swing.JFrame {
         headerRenderer.setFont(new Font("Segoe UI", Font.BOLD, 13));
         headerRenderer.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createMatteBorder(0, 0, 1, 1, new Color(53, 94, 75)),
-            BorderFactory.createEmptyBorder(0, 8, 0, 8)
+            BorderFactory.createEmptyBorder(0, 10, 0, 10)
         ));
         header.setDefaultRenderer(headerRenderer);
 
-        // --- SUSUN ULANG LAYOUT AGAR RESPONSIF & BERBINGKAI RAPI ---
+        // Susun Ulang Layout Kartu Kiri & Kanan
         Container cp = getContentPane();
         cp.removeAll();
         cp.setLayout(new BorderLayout(16, 12));
         ((JComponent) cp).setBorder(BorderFactory.createEmptyBorder(16, 20, 20, 20));
-
-        // Header Judul Atas
         cp.add(jLabel1, BorderLayout.NORTH);
 
-        // Panel Utama Kiri (Form) & Kanan (Tabel)
         JPanel panelTengah = new JPanel(new GridBagLayout());
         panelTengah.setOpaque(false);
         GridBagConstraints gbcMain = new GridBagConstraints();
@@ -135,13 +141,13 @@ public class FormBahan extends javax.swing.JFrame {
         gbcMain.gridy = 0;
         gbcMain.weighty = 1.0;
 
-        // Kartu Kiri: Form Input Bahan
+        // Kartu Kiri
         JPanel panelKiri = new JPanel(new GridBagLayout());
         panelKiri.setBackground(Color.WHITE);
         panelKiri.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(garisHalus, 1),
-                "Form Data Bahan",
+                "Input Bahan yang Tersedia",
                 javax.swing.border.TitledBorder.LEFT,
                 javax.swing.border.TitledBorder.TOP,
                 new Font("Segoe UI", Font.BOLD, 13),
@@ -151,48 +157,42 @@ public class FormBahan extends javax.swing.JFrame {
         ));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 4, 6, 8);
+        gbc.insets = new Insets(6, 4, 6, 4);
         gbc.anchor = GridBagConstraints.WEST;
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        panelKiri.add(jLabel3, gbc);
 
-        for (int i = 0; i < labels.length; i++) {
-            gbc.gridx = 0;
-            gbc.gridy = i;
-            gbc.weightx = 0;
-            gbc.fill = GridBagConstraints.NONE;
-            panelKiri.add(labels[i], gbc);
+        gbc.gridy = 1;
+        panelKiri.add(txtNama, gbc);
 
-            gbc.gridx = 1;
-            gbc.weightx = 1.0;
-            gbc.fill = GridBagConstraints.HORIZONTAL;
-            panelKiri.add(fields[i], gbc);
-        }
-
-        // Baris Tombol di dalam Kartu Kiri
-        JPanel panelTombol = new JPanel(new GridLayout(1, 4, 8, 0));
+        JPanel panelTombol = new JPanel(new GridLayout(1, 4, 6, 0));
         panelTombol.setOpaque(false);
-        for (JButton btn : tombol) {
+        for (JButton btn : tombolCrud) {
             panelTombol.add(btn);
         }
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 2;
-        gbc.insets = new Insets(18, 4, 4, 8);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.gridy = 2;
+        gbc.insets = new Insets(14, 4, 6, 4);
         panelKiri.add(panelTombol, gbc);
 
-        // Spacer biar form rapi di atas
-        gbc.gridy = 5;
+        gbc.gridy = 3;
+        gbc.insets = new Insets(16, 4, 6, 4);
+        panelKiri.add(btnCariResep, gbc);
+
+        gbc.gridy = 4;
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
         panelKiri.add(Box.createGlue(), gbc);
 
-        // Kartu Kanan: Daftar Stok Bahan (Tabel)
+        // Kartu Kanan
         JPanel panelKanan = new JPanel(new BorderLayout());
         panelKanan.setBackground(Color.WHITE);
         panelKanan.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(garisHalus, 1),
-                "Daftar Stok Bahan",
+                "List Bahan Tersedia",
                 javax.swing.border.TitledBorder.LEFT,
                 javax.swing.border.TitledBorder.TOP,
                 new Font("Segoe UI", Font.BOLD, 13),
@@ -202,25 +202,24 @@ public class FormBahan extends javax.swing.JFrame {
         ));
         panelKanan.add(jScrollPane1, BorderLayout.CENTER);
 
-        // Proporsi Lebar: Kiri 38%, Kanan 62%
         gbcMain.gridx = 0;
-        gbcMain.weightx = 0.38;
+        gbcMain.weightx = 0.40;
         gbcMain.insets = new Insets(0, 0, 0, 12);
         panelTengah.add(panelKiri, gbcMain);
 
         gbcMain.gridx = 1;
-        gbcMain.weightx = 0.62;
+        gbcMain.weightx = 0.60;
         gbcMain.insets = new Insets(0, 0, 0, 0);
         panelTengah.add(panelKanan, gbcMain);
 
         cp.add(panelTengah, BorderLayout.CENTER);
-        setSize(980, 560);
+        setSize(920, 520);
         setLocationRelativeTo(null);
     }
-    
+
     private void tampilData() {
         DefaultTableModel model = new DefaultTableModel(
-            new Object[]{"ID Bahan", "Nama Bahan", "Jumlah Stok", "Satuan"}, 0
+            new Object[]{"ID", "No", "Nama Bahan"}, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -229,22 +228,34 @@ public class FormBahan extends javax.swing.JFrame {
         };
 
         ArrayList<Bahan> list = dao.tampilBahan();
+        int no = 1;
         for (Bahan b : list) {
             model.addRow(new Object[]{
                 b.getIdBahan(),
-                b.getNamaBahan(),
-                b.getJumlahStok(),
-                b.getSatuan()
+                no++,
+                b.getNamaBahan()
             });
         }
         tblBahan.setModel(model);
+
+        // Sembunyikan kolom ID asli database
+        tblBahan.getColumnModel().getColumn(0).setMinWidth(0);
+        tblBahan.getColumnModel().getColumn(0).setMaxWidth(0);
+        tblBahan.getColumnModel().getColumn(0).setWidth(0);
+
+        // Lebar kolom No
+        tblBahan.getColumnModel().getColumn(1).setMaxWidth(60);
+
+        // Padding sel tabel
+        DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer();
+        cellRenderer.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+        tblBahan.getColumnModel().getColumn(1).setCellRenderer(cellRenderer);
+        tblBahan.getColumnModel().getColumn(2).setCellRenderer(cellRenderer);
     }
 
     private void resetForm() {
-        txtId.setText("");
+        selectedId = -1;
         txtNama.setText("");
-        txtStok.setText("");
-        txtSatuan.setText("");
         tblBahan.clearSelection();
     }
 
@@ -258,14 +269,8 @@ public class FormBahan extends javax.swing.JFrame {
     private void initComponents() {
 
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        txtId = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
         txtNama = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        txtStok = new javax.swing.JTextField();
-        jLabel5 = new javax.swing.JLabel();
-        txtSatuan = new javax.swing.JTextField();
         btnTambah = new javax.swing.JButton();
         btnUbah = new javax.swing.JButton();
         btnHapus = new javax.swing.JButton();
@@ -278,22 +283,9 @@ public class FormBahan extends javax.swing.JFrame {
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setText("Data Bahan DapurKos");
 
-        jLabel2.setText("ID Bahan");
-
-        txtId.setEditable(false);
-        txtId.addActionListener(this::txtIdActionPerformed);
-
         jLabel3.setText("Nama Bahan");
 
         txtNama.addActionListener(this::txtNamaActionPerformed);
-
-        jLabel4.setText("Jumlah Stok");
-
-        txtStok.addActionListener(this::txtStokActionPerformed);
-
-        jLabel5.setText("Satuan");
-
-        txtSatuan.addActionListener(this::txtSatuanActionPerformed);
 
         btnTambah.setText("Tambah");
         btnTambah.addActionListener(this::btnTambahActionPerformed);
@@ -333,25 +325,17 @@ public class FormBahan extends javax.swing.JFrame {
                 .addGap(27, 27, 27)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addGap(35, 35, 35)
+                        .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, 205, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
                         .addComponent(btnTambah)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnUbah)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnHapus)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnRefresh))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel2)
-                            .addComponent(jLabel3)
-                            .addComponent(jLabel4)
-                            .addComponent(jLabel5))
-                        .addGap(35, 35, 35)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txtId)
-                            .addComponent(txtNama)
-                            .addComponent(txtStok, javax.swing.GroupLayout.DEFAULT_SIZE, 205, Short.MAX_VALUE)
-                            .addComponent(txtSatuan))))
+                        .addComponent(btnRefresh)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 31, Short.MAX_VALUE)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 388, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(61, 61, 61))
@@ -368,22 +352,11 @@ public class FormBahan extends javax.swing.JFrame {
                 .addGap(29, 29, 29)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel2)
-                            .addComponent(txtId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(28, 28, 28)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel3)
                             .addComponent(txtNama, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtStok, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtSatuan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel5))
-                        .addGap(23, 23, 23)
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(btnTambah)
                             .addComponent(btnUbah)
@@ -396,47 +369,29 @@ public class FormBahan extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIdActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtIdActionPerformed
-
     private void txtNamaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNamaActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNamaActionPerformed
 
-    private void txtStokActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtStokActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtStokActionPerformed
-
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
-        if (txtId.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data bahan dari tabel terlebih dahulu!");
+        if (selectedId == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih bahan dari daftar terlebih dahulu!");
             return;
         }
 
         String nama = txtNama.getText().trim();
-        String stokStr = txtStok.getText().trim();
-        String satuan = txtSatuan.getText().trim();
-
-        if (nama.isEmpty() || stokStr.isEmpty() || satuan.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama bahan, jumlah stok, dan satuan wajib diisi!");
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama bahan wajib diisi!");
             return;
         }
 
-        try {
-            int id = Integer.parseInt(txtId.getText().trim());
-            int stok = Integer.parseInt(stokStr);
-            Bahan b = new Bahan(id, nama, stok, satuan);
-
-            if (dao.ubahBahan(b)) {
-                JOptionPane.showMessageDialog(this, "Data bahan berhasil diubah!");
-                resetForm();
-                tampilData();
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal mengubah data bahan.");
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Jumlah stok harus berupa angka!");
+        Bahan b = new Bahan(selectedId, nama, 1, "-");
+        if (dao.ubahBahan(b)) {
+            JOptionPane.showMessageDialog(this, "Nama bahan berhasil diubah!");
+            resetForm();
+            tampilData();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah data bahan.");
         }
     }//GEN-LAST:event_btnUbahActionPerformed
 
@@ -447,34 +402,26 @@ public class FormBahan extends javax.swing.JFrame {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         String nama = txtNama.getText().trim();
-        String stokStr = txtStok.getText().trim();
-        String satuan = txtSatuan.getText().trim();
 
-        if (nama.isEmpty() || stokStr.isEmpty() || satuan.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama bahan, jumlah stok, dan satuan wajib diisi!");
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama bahan wajib diisi!");
             return;
         }
 
-        try {
-            int stok = Integer.parseInt(stokStr);
-            Bahan b = new Bahan(0, nama, stok, satuan);
-
-            if (dao.tambahBahan(b)) {
-                JOptionPane.showMessageDialog(this, "Data bahan berhasil ditambahkan!");
-                resetForm();
-                tampilData();
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal menambahkan data bahan.");
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Jumlah stok harus berupa angka!");
+        Bahan b = new Bahan(0, nama, 1, "-");
+        if (dao.tambahBahan(b)) {
+            JOptionPane.showMessageDialog(this, "Bahan berhasil ditambahkan ke daftar!");
+            resetForm();
+            tampilData();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal menambahkan bahan.");
         }
     
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
-        if (txtId.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Pilih data bahan dari tabel yang ingin dihapus!");
+        if (selectedId == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih bahan dari daftar yang ingin dihapus!");
             return;
         }
 
@@ -486,8 +433,7 @@ public class FormBahan extends javax.swing.JFrame {
         );
 
         if (konfirmasi == JOptionPane.YES_OPTION) {
-            int id = Integer.parseInt(txtId.getText().trim());
-            if (dao.hapusBahan(id)) {
+            if (dao.hapusBahan(selectedId)) {
                 JOptionPane.showMessageDialog(this, "Data bahan berhasil dihapus!");
                 resetForm();
                 tampilData();
@@ -500,16 +446,10 @@ public class FormBahan extends javax.swing.JFrame {
     private void tblBahanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblBahanMouseClicked
         int baris = tblBahan.getSelectedRow();
         if (baris != -1) {
-            txtId.setText(tblBahan.getValueAt(baris, 0).toString());
-            txtNama.setText(tblBahan.getValueAt(baris, 1).toString());
-            txtStok.setText(tblBahan.getValueAt(baris, 2).toString());
-            txtSatuan.setText(tblBahan.getValueAt(baris, 3).toString());
+            selectedId = Integer.parseInt(tblBahan.getValueAt(baris, 0).toString());
+            txtNama.setText(tblBahan.getValueAt(baris, 2).toString());
         }
     }//GEN-LAST:event_tblBahanMouseClicked
-
-    private void txtSatuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSatuanActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtSatuanActionPerformed
 
     /**
      * @param args the command line arguments
@@ -542,15 +482,9 @@ public class FormBahan extends javax.swing.JFrame {
     private javax.swing.JButton btnTambah;
     private javax.swing.JButton btnUbah;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tblBahan;
-    private javax.swing.JTextField txtId;
     private javax.swing.JTextField txtNama;
-    private javax.swing.JTextField txtSatuan;
-    private javax.swing.JTextField txtStok;
     // End of variables declaration//GEN-END:variables
 }
