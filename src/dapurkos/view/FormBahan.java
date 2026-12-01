@@ -3,6 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package dapurkos.view;
+import dapurkos.model.Bahan;
+import dapurkos.model.BahanDAO;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -11,12 +16,45 @@ package dapurkos.view;
 public class FormBahan extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormBahan.class.getName());
+    private final BahanDAO dao = new BahanDAO();
 
     /**
      * Creates new form FormBahan
      */
     public FormBahan() {
         initComponents();
+        setLocationRelativeTo(null);
+        tampilData();
+    }
+    
+    private void tampilData() {
+        DefaultTableModel model = new DefaultTableModel(
+            new Object[]{"ID Bahan", "Nama Bahan", "Jumlah Stok", "Satuan"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        ArrayList<Bahan> list = dao.tampilBahan();
+        for (Bahan b : list) {
+            model.addRow(new Object[]{
+                b.getIdBahan(),
+                b.getNamaBahan(),
+                b.getJumlahStok(),
+                b.getSatuan()
+            });
+        }
+        tblBahan.setModel(model);
+    }
+
+    private void resetForm() {
+        txtId.setText("");
+        txtNama.setText("");
+        txtStok.setText("");
+        txtSatuan.setText("");
+        tblBahan.clearSelection();
     }
 
     /**
@@ -44,7 +82,7 @@ public class FormBahan extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblBahan = new javax.swing.JTable();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel1.setText("Data Bahan DapurKos");
@@ -64,12 +102,16 @@ public class FormBahan extends javax.swing.JFrame {
 
         jLabel5.setText("Satuan");
 
+        txtSatuan.addActionListener(this::txtSatuanActionPerformed);
+
         btnTambah.setText("Tambah");
+        btnTambah.addActionListener(this::btnTambahActionPerformed);
 
         btnUbah.setText("Ubah");
         btnUbah.addActionListener(this::btnUbahActionPerformed);
 
         btnHapus.setText("Hapus");
+        btnHapus.addActionListener(this::btnHapusActionPerformed);
 
         btnRefresh.setText("Refresh");
         btnRefresh.addActionListener(this::btnRefreshActionPerformed);
@@ -85,6 +127,11 @@ public class FormBahan extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblBahan.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblBahanMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tblBahan);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -171,12 +218,107 @@ public class FormBahan extends javax.swing.JFrame {
     }//GEN-LAST:event_txtStokActionPerformed
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
-        // TODO add your handling code here:
+        if (txtId.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data bahan dari tabel terlebih dahulu!");
+            return;
+        }
+
+        String nama = txtNama.getText().trim();
+        String stokStr = txtStok.getText().trim();
+        String satuan = txtSatuan.getText().trim();
+
+        if (nama.isEmpty() || stokStr.isEmpty() || satuan.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama bahan, jumlah stok, dan satuan wajib diisi!");
+            return;
+        }
+
+        try {
+            int id = Integer.parseInt(txtId.getText().trim());
+            int stok = Integer.parseInt(stokStr);
+            Bahan b = new Bahan(id, nama, stok, satuan);
+
+            if (dao.ubahBahan(b)) {
+                JOptionPane.showMessageDialog(this, "Data bahan berhasil diubah!");
+                resetForm();
+                tampilData();
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal mengubah data bahan.");
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Jumlah stok harus berupa angka!");
+        }
     }//GEN-LAST:event_btnUbahActionPerformed
 
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
-        // TODO add your handling code here:
+        resetForm();
+        tampilData();
     }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        String nama = txtNama.getText().trim();
+        String stokStr = txtStok.getText().trim();
+        String satuan = txtSatuan.getText().trim();
+
+        if (nama.isEmpty() || stokStr.isEmpty() || satuan.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama bahan, jumlah stok, dan satuan wajib diisi!");
+            return;
+        }
+
+        try {
+            int stok = Integer.parseInt(stokStr);
+            Bahan b = new Bahan(0, nama, stok, satuan);
+
+            if (dao.tambahBahan(b)) {
+                JOptionPane.showMessageDialog(this, "Data bahan berhasil ditambahkan!");
+                resetForm();
+                tampilData();
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal menambahkan data bahan.");
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Jumlah stok harus berupa angka!");
+        }
+    
+    }//GEN-LAST:event_btnTambahActionPerformed
+
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        if (txtId.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data bahan dari tabel yang ingin dihapus!");
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+            this,
+            "Yakin ingin menghapus bahan \"" + txtNama.getText() + "\"?",
+            "Konfirmasi Hapus",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            int id = Integer.parseInt(txtId.getText().trim());
+            if (dao.hapusBahan(id)) {
+                JOptionPane.showMessageDialog(this, "Data bahan berhasil dihapus!");
+                resetForm();
+                tampilData();
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal menghapus data bahan.");
+            }
+        }
+    }//GEN-LAST:event_btnHapusActionPerformed
+
+    private void tblBahanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblBahanMouseClicked
+        int baris = tblBahan.getSelectedRow();
+        if (baris != -1) {
+            txtId.setText(tblBahan.getValueAt(baris, 0).toString());
+            txtNama.setText(tblBahan.getValueAt(baris, 1).toString());
+            txtStok.setText(tblBahan.getValueAt(baris, 2).toString());
+            txtSatuan.setText(tblBahan.getValueAt(baris, 3).toString());
+        }
+    }//GEN-LAST:event_tblBahanMouseClicked
+
+    private void txtSatuanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSatuanActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtSatuanActionPerformed
 
     /**
      * @param args the command line arguments
