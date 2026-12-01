@@ -146,10 +146,38 @@ private void buatDashboard() {
         tombol.setAlignmentX(
                 javax.swing.JComponent.LEFT_ALIGNMENT);
 
-        tombol.setCursor(
-                new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        
+tombol.setCursor(
+        new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
 
-        panelSidebar.add(tombol);
+// Event navigasi menu
+tombol.addActionListener(e -> {
+
+    switch (namaMenu) {
+
+        case "Dashboard":
+            // Tetap berada di Dashboard
+            break;
+
+        case "Data Bahan":
+            new FormBahan().setVisible(true);
+            dispose();
+            break;
+
+        case "Data Resep":
+            new FormResep().setVisible(true);
+            dispose();
+            break;
+
+        case "Detail Resep":
+            // Navigasi belum diaktifkan
+            break;
+    }
+
+});
+
+panelSidebar.add(tombol);
+
     }
 
     // Mendorong tombol keluar ke bagian bawah
