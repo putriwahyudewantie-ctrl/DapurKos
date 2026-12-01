@@ -3,11 +3,19 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package dapurkos.view;
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.table.DefaultTableCellRenderer;
 import dapurkos.model.Bahan;
 import dapurkos.model.BahanDAO;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 /**
  *
@@ -24,7 +32,190 @@ public class FormBahan extends javax.swing.JFrame {
     public FormBahan() {
         initComponents();
         setLocationRelativeTo(null);
+        percantikTampilan();
         tampilData();
+    }
+    
+    private void percantikTampilan() {
+        Color hijauTua = new Color(26, 61, 47);
+        Color hijauSedang = new Color(53, 94, 75);
+        Color merahLembut = new Color(178, 64, 64);
+        Color abuNetral = new Color(108, 117, 125);
+        Color latarForm = new Color(244, 246, 245);
+        Color sorotTabel = new Color(216, 230, 223);
+        Color garisHalus = new Color(200, 208, 204);
+
+        setTitle("DapurKos - Data Bahan");
+        getContentPane().setBackground(latarForm);
+
+        // Styling Judul Atas (Rata Kiri seperti Data Resep & Dashboard)
+        jLabel1.setText("Data Bahan");
+        jLabel1.setForeground(hijauTua);
+        jLabel1.setFont(new Font("Segoe UI", Font.BOLD, 24));
+
+        // Styling Label Input
+        Font labelFont = new Font("Segoe UI", Font.BOLD, 13);
+        JLabel[] labels = {jLabel2, jLabel3, jLabel4, jLabel5};
+        for (JLabel lbl : labels) {
+            lbl.setFont(labelFont);
+            lbl.setForeground(hijauTua);
+        }
+
+        // Styling Kotak Input
+        JTextField[] fields = {txtId, txtNama, txtStok, txtSatuan};
+        for (JTextField tf : fields) {
+            tf.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            tf.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(garisHalus, 1),
+                BorderFactory.createEmptyBorder(7, 10, 7, 10)
+            ));
+        }
+        txtId.setBackground(new Color(230, 234, 232));
+        txtNama.setBackground(Color.WHITE);
+        txtStok.setBackground(Color.WHITE);
+        txtSatuan.setBackground(Color.WHITE);
+
+        // Styling 4 Tombol Aksi
+        JButton[] tombol = {btnTambah, btnUbah, btnHapus, btnRefresh};
+        Color[] warnaTombol = {hijauTua, hijauSedang, merahLembut, abuNetral};
+        Cursor handCursor = new Cursor(Cursor.HAND_CURSOR);
+
+        for (int i = 0; i < tombol.length; i++) {
+            tombol[i].setContentAreaFilled(false);
+            tombol[i].setOpaque(true);
+            tombol[i].setBorderPainted(true);
+            tombol[i].setBorder(BorderFactory.createEmptyBorder(9, 16, 9, 16));
+            tombol[i].setBackground(warnaTombol[i]);
+            tombol[i].setForeground(Color.WHITE);
+            tombol[i].setFont(new Font("Segoe UI", Font.BOLD, 12));
+            tombol[i].setCursor(handCursor);
+        }
+
+        // Styling Tabel & Header Tabel (Dengan garis grid jelas antar kolom & baris)
+        jScrollPane1.getViewport().setBackground(Color.WHITE);
+        jScrollPane1.setBorder(BorderFactory.createLineBorder(garisHalus, 1));
+
+        tblBahan.setRowHeight(32);
+        tblBahan.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tblBahan.setBackground(Color.WHITE);
+        tblBahan.setSelectionBackground(sorotTabel);
+        tblBahan.setSelectionForeground(Color.BLACK);
+        tblBahan.setShowGrid(true);
+        tblBahan.setShowHorizontalLines(true);
+        tblBahan.setShowVerticalLines(true);
+        tblBahan.setGridColor(new Color(208, 214, 211));
+        tblBahan.setIntercellSpacing(new Dimension(1, 1));
+
+        JTableHeader header = tblBahan.getTableHeader();
+        header.setPreferredSize(new Dimension(header.getWidth(), 34));
+        DefaultTableCellRenderer headerRenderer = new DefaultTableCellRenderer();
+        headerRenderer.setBackground(hijauTua);
+        headerRenderer.setForeground(Color.WHITE);
+        headerRenderer.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        headerRenderer.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 1, new Color(53, 94, 75)),
+            BorderFactory.createEmptyBorder(0, 8, 0, 8)
+        ));
+        header.setDefaultRenderer(headerRenderer);
+
+        // --- SUSUN ULANG LAYOUT AGAR RESPONSIF & BERBINGKAI RAPI ---
+        Container cp = getContentPane();
+        cp.removeAll();
+        cp.setLayout(new BorderLayout(16, 12));
+        ((JComponent) cp).setBorder(BorderFactory.createEmptyBorder(16, 20, 20, 20));
+
+        // Header Judul Atas
+        cp.add(jLabel1, BorderLayout.NORTH);
+
+        // Panel Utama Kiri (Form) & Kanan (Tabel)
+        JPanel panelTengah = new JPanel(new GridBagLayout());
+        panelTengah.setOpaque(false);
+        GridBagConstraints gbcMain = new GridBagConstraints();
+        gbcMain.fill = GridBagConstraints.BOTH;
+        gbcMain.gridy = 0;
+        gbcMain.weighty = 1.0;
+
+        // Kartu Kiri: Form Input Bahan
+        JPanel panelKiri = new JPanel(new GridBagLayout());
+        panelKiri.setBackground(Color.WHITE);
+        panelKiri.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(garisHalus, 1),
+                "Form Data Bahan",
+                javax.swing.border.TitledBorder.LEFT,
+                javax.swing.border.TitledBorder.TOP,
+                new Font("Segoe UI", Font.BOLD, 13),
+                hijauTua
+            ),
+            BorderFactory.createEmptyBorder(14, 16, 16, 16)
+        ));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 4, 6, 8);
+        gbc.anchor = GridBagConstraints.WEST;
+
+        for (int i = 0; i < labels.length; i++) {
+            gbc.gridx = 0;
+            gbc.gridy = i;
+            gbc.weightx = 0;
+            gbc.fill = GridBagConstraints.NONE;
+            panelKiri.add(labels[i], gbc);
+
+            gbc.gridx = 1;
+            gbc.weightx = 1.0;
+            gbc.fill = GridBagConstraints.HORIZONTAL;
+            panelKiri.add(fields[i], gbc);
+        }
+
+        // Baris Tombol di dalam Kartu Kiri
+        JPanel panelTombol = new JPanel(new GridLayout(1, 4, 8, 0));
+        panelTombol.setOpaque(false);
+        for (JButton btn : tombol) {
+            panelTombol.add(btn);
+        }
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(18, 4, 4, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        panelKiri.add(panelTombol, gbc);
+
+        // Spacer biar form rapi di atas
+        gbc.gridy = 5;
+        gbc.weighty = 1.0;
+        gbc.fill = GridBagConstraints.BOTH;
+        panelKiri.add(Box.createGlue(), gbc);
+
+        // Kartu Kanan: Daftar Stok Bahan (Tabel)
+        JPanel panelKanan = new JPanel(new BorderLayout());
+        panelKanan.setBackground(Color.WHITE);
+        panelKanan.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(garisHalus, 1),
+                "Daftar Stok Bahan",
+                javax.swing.border.TitledBorder.LEFT,
+                javax.swing.border.TitledBorder.TOP,
+                new Font("Segoe UI", Font.BOLD, 13),
+                hijauTua
+            ),
+            BorderFactory.createEmptyBorder(12, 12, 12, 12)
+        ));
+        panelKanan.add(jScrollPane1, BorderLayout.CENTER);
+
+        // Proporsi Lebar: Kiri 38%, Kanan 62%
+        gbcMain.gridx = 0;
+        gbcMain.weightx = 0.38;
+        gbcMain.insets = new Insets(0, 0, 0, 12);
+        panelTengah.add(panelKiri, gbcMain);
+
+        gbcMain.gridx = 1;
+        gbcMain.weightx = 0.62;
+        gbcMain.insets = new Insets(0, 0, 0, 0);
+        panelTengah.add(panelKanan, gbcMain);
+
+        cp.add(panelTengah, BorderLayout.CENTER);
+        setSize(980, 560);
+        setLocationRelativeTo(null);
     }
     
     private void tampilData() {
