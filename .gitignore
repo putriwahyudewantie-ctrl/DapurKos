@@ -1,0 +1,12 @@
+
+# Build dan hasil kompilasi
+/build/
+/dist/
+
+# NetBeans local configuration
+/nbproject/private/
+
+# File sementara
+*.log
+*.tmp
+.DS_Store
