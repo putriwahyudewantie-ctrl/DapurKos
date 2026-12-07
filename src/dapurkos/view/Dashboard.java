@@ -170,8 +170,9 @@ tombol.addActionListener(e -> {
             break;
 
         case "Detail Resep":
-            // Navigasi belum diaktifkan
-            break;
+    new FormDetailResep().setVisible(true);
+    dispose();
+    break;
     }
 
 });
