@@ -1,70 +1,117 @@
 
 package dapurkos.model;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class ResepDAO {
 
-    private final DBConnector DbConnect;
+    private final DBConnector db = new DBConnector();
 
-    public ResepDAO() {
-        DbConnect = new DBConnector();
-    }
+    public ArrayList<HasilResep> cariResep() {
+        ArrayList<HasilResep> daftar = new ArrayList<>();
 
-    // Menambahkan resep
-    public boolean tambahResep(Resep resep) {
-        return DbConnect.InsertSQL(
-            "INSERT INTO resep (nama_resep, deskripsi, cara_memasak) "
-            + "VALUES ('"
-            + resep.getNamaResep().replace("'", "''") + "', '"
-            + resep.getDeskripsi().replace("'", "''") + "', '"
-            + resep.getCaraMemasak().replace("'", "''") + "')"
-        );
-    }
+        String sql =
+            "SELECT r.id_resep, r.nama_resep, " +
+            "COUNT(DISTINCT CASE " +
+            "WHEN bt.id_bahan_tersedia IS NOT NULL " +
+            "THEN b.id_bahan END) AS bahan_cocok, " +
+            "COUNT(DISTINCT b.id_bahan) AS total_bahan " +
+            "FROM resep r " +
+            "JOIN detail_resep d ON r.id_resep = d.id_resep " +
+            "JOIN bahan b ON d.id_bahan = b.id_bahan " +
+            "LEFT JOIN bahan_tersedia bt " +
+            "ON LOWER(TRIM(bt.nama_bahan)) = LOWER(TRIM(b.nama_bahan)) " +
+            "GROUP BY r.id_resep, r.nama_resep " +
+            "HAVING bahan_cocok >= 3 " +
+            "ORDER BY bahan_cocok DESC, r.nama_resep ASC";
 
-    // Menampilkan semua resep
-    public ArrayList<Resep> tampilResep() {
-        ArrayList<Resep> daftarResep = new ArrayList<>();
+        try (Connection conn = db.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
 
-        ResultSet RSet = DbConnect.SelectSQL(
-            "SELECT * FROM resep"
-        );
+            while (rs.next()) {
+                HasilResep hasil = new HasilResep(
+                    rs.getInt("id_resep"),
+                    rs.getString("nama_resep"),
+                    rs.getInt("bahan_cocok"),
+                    rs.getInt("total_bahan")
+                );
 
-        try {
-            if (RSet != null) {
-                while (RSet.next()) {
-                    daftarResep.add(new Resep(
-                        RSet.getInt("id_resep"),
-                        RSet.getString("nama_resep"),
-                        RSet.getString("deskripsi"),
-                        RSet.getString("cara_memasak")
-                    ));
-                }
+                daftar.add(hasil);
             }
-        } catch (SQLException ex) {
-            System.out.println("Load Data Resep Gagal: " + ex.getMessage());
+
+        } catch (SQLException e) {
+            System.out.println("Cari resep gagal: " + e.getMessage());
         }
 
-        return daftarResep;
+        return daftar;
     }
 
-    // Mengubah resep
-    public boolean ubahResep(Resep resep) {
-        return DbConnect.UpdateSQL(
-            "UPDATE resep SET "
-            + "nama_resep = '" + resep.getNamaResep().replace("'", "''") + "', "
-            + "deskripsi = '" + resep.getDeskripsi().replace("'", "''") + "', "
-            + "cara_memasak = '" + resep.getCaraMemasak().replace("'", "''") + "' "
-            + "WHERE id_resep = " + resep.getIdResep()
-        );
+    public Resep tampilResep(int idResep) {
+        String sql = "SELECT * FROM resep WHERE id_resep = ?";
+
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idResep);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Resep(
+                        rs.getInt("id_resep"),
+                        rs.getString("nama_resep"),
+                        rs.getString("deskripsi"),
+                        rs.getString("cara_memasak")
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Detail resep gagal: " + e.getMessage());
+        }
+
+        return null;
     }
 
-    // Menghapus resep
-    public boolean hapusResep(int idResep) {
-        return DbConnect.DeleteSQL(
-            "DELETE FROM resep WHERE id_resep = " + idResep
-        );
+    public ArrayList<DetailBahanResep> tampilDetail(int idResep) {
+        ArrayList<DetailBahanResep> daftar = new ArrayList<>();
+
+        String sql =
+            "SELECT b.nama_bahan, d.jumlah_dibutuhkan, d.satuan, " +
+            "CASE WHEN bt.id_bahan_tersedia IS NULL " +
+            "THEN 0 ELSE 1 END AS tersedia " +
+            "FROM detail_resep d " +
+            "JOIN bahan b ON d.id_bahan = b.id_bahan " +
+            "LEFT JOIN bahan_tersedia bt " +
+            "ON LOWER(TRIM(bt.nama_bahan)) = LOWER(TRIM(b.nama_bahan)) " +
+            "WHERE d.id_resep = ? " +
+            "ORDER BY b.nama_bahan";
+
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idResep);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DetailBahanResep bahan = new DetailBahanResep(
+                        rs.getString("nama_bahan"),
+                        rs.getDouble("jumlah_dibutuhkan"),
+                        rs.getString("satuan"),
+                        rs.getInt("tersedia") == 1
+                    );
+
+                    daftar.add(bahan);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println(
+                "Tampil detail bahan gagal: " + e.getMessage()
+            );
+        }
+
+        return daftar;
     }
 }

@@ -2,13 +2,28 @@
 package dapurkos.controller;
 
 import dapurkos.model.DBConnector;
+import java.sql.Connection;
+import javax.swing.JOptionPane;
 
 public class TestKoneksi {
 
     public static void main(String[] args) {
 
-        DBConnector koneksi = new DBConnector();
+        DBConnector db = new DBConnector();
 
-        System.out.println("Proses koneksi database selesai.");
+        try (Connection conn = db.getConnection()) {
+
+            JOptionPane.showMessageDialog(
+                null,
+                "Koneksi database berhasil!"
+            );
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(
+                null,
+                "Koneksi database gagal: " + e.getMessage()
+            );
+        }
     }
 }
