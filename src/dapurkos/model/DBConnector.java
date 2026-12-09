@@ -8,7 +8,7 @@ import java.sql.SQLException;
 public class DBConnector {
 
     private static final String URL =
-        "jdbc:mysql://localhost:3306/dapur_kost";
+        "jdbc:mysql://localhost:3306/dapur_kost";//Menunjukkan koneksi menggunakan JDBC ke MySQL
     private static final String USER = "root";
     private static final String PASSWORD = "";
 
@@ -22,7 +22,7 @@ public class DBConnector {
         }
 
         return DriverManager.getConnection(
-            URL, USER, PASSWORD
+            URL, USER, PASSWORD//untuk membuat koneksi ke database
         );
     }
 }

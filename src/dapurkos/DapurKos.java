@@ -7,9 +7,9 @@ import javax.swing.SwingUtilities;
 public class DapurKos {
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            MainFrame aplikasi = new MainFrame();
-            aplikasi.setVisible(true);
+        SwingUtilities.invokeLater(() -> {//Menjalankan pembuatan tampilan Swing pada jalur kerja UI
+            MainFrame aplikasi = new MainFrame();//Membuat objek jendela utama
+            aplikasi.setVisible(true);//Menampilkan aplikasi ke layar
         });
     }
 }

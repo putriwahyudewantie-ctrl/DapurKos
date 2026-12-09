@@ -28,7 +28,7 @@ public class FormResep extends JPanel {
         }
     };
 
-    private final JTable tabel = new JTable(model);
+    private final JTable tabel = new JTable(model);//menampilkan data berbentuk tabel
     private final JTextArea areaDetail = new JTextArea();
 
     private Runnable aksiKembali;
@@ -114,10 +114,11 @@ public class FormResep extends JPanel {
     }
 
     public void cariResep() {
-        model.setRowCount(0);
+        model.setRowCount(0);//mengosongkan hasil pencarian sebelumnya
 
         ArrayList<HasilResep> daftar = controller.cariResep();
-
+//meminta sistem melakukan pencarian
+//Hasil pencarian dimasukkan ke dalam ArrayList dan hasil dimasukkan ke tabel
         for (HasilResep resep : daftar) {
             model.addRow(new Object[]{
                 resep.getIdResep(),

@@ -37,7 +37,7 @@ public class MainFrame extends JFrame {
         });
 
         formResep.setAksiKembali(() ->
-            cardLayout.show(halaman, "dashboard")
+            cardLayout.show(halaman, "bahan")
         );
 
         addWindowListener(new WindowAdapter() {
@@ -71,17 +71,14 @@ public class MainFrame extends JFrame {
         deskripsi.setFont(new Font("Arial", Font.PLAIN, 16));
 
         JButton btnBahan = new JButton("Kelola Bahan");
-        JButton btnResep = new JButton("Cari Resep");
 
         btnBahan.setPreferredSize(new Dimension(160, 40));
-        btnResep.setPreferredSize(new Dimension(160, 40));
 
         JPanel tombol = new JPanel(
             new FlowLayout(FlowLayout.CENTER, 15, 20)
         );
 
         tombol.add(btnBahan);
-        tombol.add(btnResep);
 
         JPanel bagianAtas = new JPanel(
             new GridLayout(2, 1, 5, 5)
@@ -96,11 +93,6 @@ public class MainFrame extends JFrame {
         btnBahan.addActionListener(e -> {
             formBahan.tampilkanBahan();
             cardLayout.show(halaman, "bahan");
-        });
-
-        btnResep.addActionListener(e -> {
-            formResep.cariResep();
-            cardLayout.show(halaman, "resep");
         });
 
         halaman.add(dashboard, "dashboard");

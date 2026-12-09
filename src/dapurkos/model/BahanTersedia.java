@@ -1,8 +1,8 @@
-
+//ntuk menampung data bahan yang dimasukkan pengguna.
 package dapurkos.model;
 
 public class BahanTersedia {
-
+//satu data bahan mempunyai dua atribut
     private int idBahanTersedia;
     private String namaBahan;
 
@@ -22,11 +22,11 @@ public class BahanTersedia {
         this.idBahanTersedia = idBahanTersedia;
     }
 
-    public String getNamaBahan() {
+    public String getNamaBahan() {//mengambil nama bahan
         return namaBahan;
     }
 
-    public void setNamaBahan(String namaBahan) {
+    public void setNamaBahan(String namaBahan) {//mengubah atau mengisi nilai nama bahan.
         this.namaBahan = namaBahan;
     }
 }

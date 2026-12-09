@@ -1,4 +1,4 @@
-
+//DAO adalah bagian yang bertugas menjalankan perintah untuk mengakses database
 package dapurkos.model;
 
 import java.sql.*;

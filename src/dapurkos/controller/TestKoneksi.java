@@ -1,4 +1,4 @@
-
+//enguji apakah aplikasi Java berhasil terhubung ke database MySQL
 package dapurkos.controller;
 
 import dapurkos.model.DBConnector;

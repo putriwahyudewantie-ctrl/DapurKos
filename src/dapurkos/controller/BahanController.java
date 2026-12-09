@@ -16,7 +16,7 @@ public class BahanController {
     public String normalisasiNama(String nama) {
         nama = nama.trim().toLowerCase();
 
-        switch (nama) {
+        switch (nama) {//untuk memeriksa beberapa kemungkinan nama bahan
             case "cabe":
                 return "cabai";
             case "baput":
@@ -24,7 +24,7 @@ public class BahanController {
             case "bamer":
                 return "bawang merah";
             default:
-                return nama;
+                return nama;//Sistem menyamakan penulisan bahan supaya lebih konsisten
         }
     }
 
